@@ -1,0 +1,358 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1620 960" width="1620" height="960" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <!-- Arrowheads -->
+    <marker id="arrow-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1E293B"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0284C7"/>
+    </marker>
+    <!-- Subtle shadow for cards -->
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1620" height="960" fill="#FFFFFF"/>
+
+  <!-- ==================== ZONE FRAMES ==================== -->
+
+  <!-- Red Frame: Core Multi-Tier Infrastructure -->
+  <rect x="200" y="34" width="690" height="812" rx="14" fill="#FFFDFD" stroke="#B91C1C" stroke-width="2.5"/>
+  <text x="545" y="66" text-anchor="middle" font-size="16" font-weight="800" fill="#B91C1C" letter-spacing="0.5">HẠ TẦNG MẠNG &amp; BẢO VỆ (AEGIS-INFRA MULTI-TIER)</text>
+
+  <!-- Green Frame: NOC Layer -->
+  <rect x="975" y="34" width="445" height="318" rx="14" fill="#F0FDF4" stroke="#15803D" stroke-width="2.5"/>
+  <text x="1197" y="68" text-anchor="middle" font-size="15.5" font-weight="800" fill="#15803D" letter-spacing="0.4">TẦNG NOC (PROMETHEUS &amp; GRAFANA)</text>
+  <text x="1197" y="88" text-anchor="middle" font-size="11.5" font-weight="600" fill="#166534">VM 4: soc-noc · 10.10.4.10 (Chỉ truy cập qua VPN)</text>
+
+  <!-- Blue Frame: SOC Layer -->
+  <rect x="975" y="388" width="445" height="458" rx="14" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+  <text x="1197" y="422" text-anchor="middle" font-size="15.5" font-weight="800" fill="#1D4ED8" letter-spacing="0.4">TẦNG SOC (WAZUH SIEM ALL-IN-ONE)</text>
+  <text x="1197" y="442" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E40AF">VM 4: soc-noc · 10.10.4.10 (Log tập trung &amp; Active Response)</text>
+
+  <!-- ==================== LEFT ACTORS ==================== -->
+
+  <!-- Actor 1: USERS -->
+  <g transform="translate(68, 185)">
+    <circle cx="0" cy="0" r="25" fill="#0284C7"/>
+    <circle cx="0" cy="-7" r="8" fill="#FFFFFF"/>
+    <path d="M -14 14 C -14 4, 14 4, 14 14 Z" fill="#FFFFFF"/>
+    <text x="0" y="44" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F172A">USERS</text>
+    <text x="0" y="60" text-anchor="middle" font-size="11" fill="#475569">Internet / Client</text>
+  </g>
+
+  <!-- Actor 2: Attacker / Test -->
+  <g transform="translate(68, 445)">
+    <circle cx="0" cy="0" r="25" fill="#DC2626"/>
+    <circle cx="0" cy="-7" r="8" fill="#FFFFFF"/>
+    <path d="M -14 14 C -14 4, 14 4, 14 14 Z" fill="#FFFFFF"/>
+    <text x="0" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#DC2626">Attacker / Test</text>
+    <text x="0" y="60" text-anchor="middle" font-size="11" fill="#64748B">nmap / ab / wrk</text>
+  </g>
+
+  <!-- Actor 3: Admin DevSecOps -->
+  <g transform="translate(68, 705)">
+    <circle cx="0" cy="0" r="25" fill="#1D4ED8"/>
+    <circle cx="0" cy="-7" r="8" fill="#FFFFFF"/>
+    <path d="M -14 14 C -14 4, 14 4, 14 14 Z" fill="#FFFFFF"/>
+    <text x="0" y="44" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3A8A">Admin DevSecOps</text>
+    <text x="0" y="60" text-anchor="middle" font-size="11" fill="#475569">WireGuard Client</text>
+  </g>
+
+  <!-- ==================== 3 CORE VM TIER BOXES ==================== -->
+
+  <!-- VM 1: edge-gw (DMZ) -->
+  <rect x="228" y="106" width="634" height="190" rx="10" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="228" y="106" width="634" height="32" rx="10" fill="#FEF2F2"/>
+  <rect x="228" y="128" width="634" height="10" fill="#FEF2F2"/>
+  <text x="244" y="127" font-size="12.5" font-weight="800" fill="#991B1B">VM 1: edge-gw  ·  Vùng DMZ (10.10.1.10 / 10.10.1.0/24)</text>
+  <rect x="645" y="112" width="204" height="20" rx="5" fill="#FEE2E2"/>
+  <text x="747" y="126" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991B1B">node_exporter :9100 | wazuh-agent</text>
+
+  <!-- VM 1 Component 1: Nginx -->
+  <g transform="translate(328, 192)">
+    <polygon points="0,-24 21,-12 21,12 0,24 -21,12 -21,-12" fill="#059669"/>
+    <text x="0" y="6" text-anchor="middle" font-size="17" font-weight="800" fill="#FFFFFF">N</text>
+    <text x="0" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Nginx Reverse Proxy</text>
+    <text x="0" y="57" text-anchor="middle" font-size="11" fill="#475569">TLS 1.3 · L7 LB · Rate Limit</text>
+  </g>
+
+  <!-- VM 1 Component 2: nftables -->
+  <g transform="translate(545, 192)">
+    <path d="M 0 -24 L 20 -15 L 20 2 C 20 14, 10 21, 0 25 C -10 21, -20 14, -20 2 L -20 -15 Z" fill="#DC2626"/>
+    <path d="M -8 0 L 8 0 M -8 -6 L 8 -6 M -8 6 L 8 6" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="0" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">nftables Firewall</text>
+    <text x="0" y="57" text-anchor="middle" font-size="11" fill="#B91C1C">Default Deny · SNAT/NAT</text>
+  </g>
+
+  <!-- VM 1 Component 3: WireGuard -->
+  <g transform="translate(758, 192)">
+    <circle cx="0" cy="0" r="23" fill="#881337"/>
+    <path d="M -9 4 C -9 -8, 9 -8, 9 4 M -5 4 L 5 4 M 0 -10 L 0 -14 M -6 -3 L 0 9 L 6 -3" stroke="#FFFFFF" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="0" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">WireGuard VPN</text>
+    <text x="0" y="57" text-anchor="middle" font-size="11" fill="#475569">UDP :51820 · Admin Gateway</text>
+  </g>
+
+  <!-- Internal links inside VM 1 -->
+  <line x1="360" y1="192" x2="514" y2="192" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <line x1="576" y1="192" x2="726" y2="192" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4,3"/>
+
+  <!-- VM 2: app-node (Private App) -->
+  <rect x="228" y="362" width="634" height="190" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="228" y="362" width="634" height="32" rx="10" fill="#F1F5F9"/>
+  <rect x="228" y="384" width="634" height="10" fill="#F1F5F9"/>
+  <text x="244" y="383" font-size="12.5" font-weight="800" fill="#0F172A">VM 2: app-node  ·  Vùng Private App (10.10.2.10 · No Public IP)</text>
+  <rect x="645" y="368" width="204" height="20" rx="5" fill="#E2E8F0"/>
+  <text x="747" y="382" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">node_exporter :9100 | wazuh-agent</text>
+
+  <!-- VM 2 Component 1: Web API x2 -->
+  <g transform="translate(328, 448)">
+    <rect x="-23" y="-21" width="46" height="42" rx="8" fill="#0EA5E9"/>
+    <path d="M -12 -6 L -5 0 L -12 6 M 2 6 L 12 6" stroke="#FFFFFF" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="0" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Web API (x2 Instance)</text>
+    <text x="0" y="57" text-anchor="middle" font-size="11" fill="#475569">systemd · cgroups · mTLS :8443</text>
+  </g>
+
+  <!-- VM 2 Component 2: CoreDNS / dnsmasq -->
+  <g transform="translate(545, 448)">
+    <circle cx="0" cy="0" r="23" fill="#4F46E5"/>
+    <circle cx="0" cy="0" r="14" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+    <ellipse cx="0" cy="0" rx="7" ry="14" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+    <line x1="-14" y1="0" x2="14" y2="0" stroke="#FFFFFF" stroke-width="1.6"/>
+    <text x="0" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">DNS Nội bộ</text>
+    <text x="0" y="57" text-anchor="middle" font-size="11" fill="#475569">CoreDNS / dnsmasq (*.internal)</text>
+  </g>
+
+  <!-- VM 2 Component 3: Egress Firewall -->
+  <g transform="translate(758, 448)">
+    <path d="M 0 -24 L 20 -15 L 20 2 C 20 14, 10 21, 0 25 C -10 21, -20 14, -20 2 L -20 -15 Z" fill="#EA580C"/>
+    <path d="M -7 0 L 7 0 M 2 -5 L 7 0 L 2 5" stroke="#FFFFFF" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="0" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Egress Filtering</text>
+    <text x="0" y="57" text-anchor="middle" font-size="11" fill="#C2410C">Chặn Outbound / Reverse Shell</text>
+  </g>
+
+  <!-- VM 3: db-ops (Isolated Data & Ops) -->
+  <rect x="228" y="618" width="634" height="196" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="228" y="618" width="634" height="32" rx="10" fill="#F1F5F9"/>
+  <rect x="228" y="640" width="634" height="10" fill="#F1F5F9"/>
+  <text x="244" y="639" font-size="12.5" font-weight="800" fill="#0F172A">VM 3: db-ops  ·  Vùng Isolated Data &amp; Ops (10.10.3.10)</text>
+  <rect x="598" y="624" width="251" height="20" rx="5" fill="#E2E8F0"/>
+  <text x="723" y="638" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">node_exporter :9100 | probe :9105 | wazuh</text>
+
+  <!-- VM 3 Component 1: PostgreSQL -->
+  <g transform="translate(328, 704)">
+    <ellipse cx="0" cy="-14" rx="20" ry="8" fill="#1E40AF"/>
+    <path d="M -20 -14 L -20 14 A 20 8 0 0 0 20 14 L 20 -14 Z" fill="#2563EB"/>
+    <ellipse cx="0" cy="-14" rx="20" ry="8" fill="#60A5FA"/>
+    <path d="M -20 0 A 20 8 0 0 0 20 0" fill="none" stroke="#93C5FD" stroke-width="1.8"/>
+    <text x="0" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">PostgreSQL DB</text>
+    <text x="0" y="57" text-anchor="middle" font-size="11" fill="#475569">TCP :5432 (Chỉ từ app-node)</text>
+  </g>
+
+  <!-- VM 3 Component 2: Python secopsctl -->
+  <g transform="translate(545, 704)">
+    <rect x="-23" y="-21" width="46" height="42" rx="10" fill="#F59E0B"/>
+    <text x="0" y="6" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">Py</text>
+    <text x="0" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">secopsctl (Python CLI)</text>
+    <text x="0" y="57" text-anchor="middle" font-size="11" fill="#B45309">Probe · Guard · Backup · Audit</text>
+  </g>
+
+  <!-- VM 3 Component 3: auditd & OS Hardening -->
+  <g transform="translate(758, 704)">
+    <rect x="-22" y="-22" width="44" height="44" rx="8" fill="#334155"/>
+    <rect x="-11" y="-4" width="22" height="16" rx="3" fill="#FFFFFF"/>
+    <path d="M -6 -4 L -6 -10 A 6 6 0 0 1 6 -10 L 6 -4" fill="none" stroke="#FFFFFF" stroke-width="2.4"/>
+    <text x="0" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">auditd &amp; OS Hardening</text>
+    <text x="0" y="57" text-anchor="middle" font-size="11" fill="#475569">SSH Key · sysctl · ACL</text>
+  </g>
+
+  <!-- ==================== NOC COMPONENTS (VM 4 TOP) ==================== -->
+
+  <!-- Prometheus -->
+  <g transform="translate(1070, 174)">
+    <circle cx="0" cy="0" r="24" fill="#E6522C"/>
+    <path d="M 0 -13 C 6 -7, 8 -1, 5 5 C 8 2, 10 5, 7 10 L -7 10 C -10 5, -8 2, -5 5 C -8 -1, -6 -7, 0 -13 Z" fill="#FFFFFF"/>
+    <rect x="-8" y="13" width="16" height="3" rx="1.5" fill="#FFFFFF"/>
+    <text x="0" y="44" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F172A">Prometheus</text>
+    <text x="0" y="59" text-anchor="middle" font-size="11" fill="#B45309">Scrape 15s :9090</text>
+  </g>
+
+  <!-- Grafana -->
+  <g transform="translate(1315, 174)">
+    <circle cx="0" cy="0" r="24" fill="#F97316"/>
+    <circle cx="0" cy="0" r="13" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="16 6"/>
+    <circle cx="0" cy="0" r="5" fill="#FFFFFF"/>
+    <text x="0" y="44" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F172A">Grafana</text>
+    <text x="0" y="59" text-anchor="middle" font-size="11" fill="#C2410C">Dashboard :3000</text>
+  </g>
+
+  <!-- Alertmanager -->
+  <g transform="translate(1195, 294)">
+    <rect x="-74" y="-22" width="148" height="44" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+    <text x="0" y="-2" text-anchor="middle" font-size="12" font-weight="800" fill="#15803D">Alertmanager</text>
+    <text x="0" y="14" text-anchor="middle" font-size="10.5" fill="#475569">Alert Routing :9093</text>
+  </g>
+
+  <!-- NOC Internal Arrows -->
+  <line x1="1098" y1="174" x2="1285" y2="174" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <path d="M 1070 238 L 1070 294 L 1116 294" fill="none" stroke="#16A34A" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-green)"/>
+
+  <!-- ==================== SOC COMPONENTS (VM 4 BOTTOM) ==================== -->
+
+  <!-- Wazuh Manager -->
+  <g transform="translate(1197, 515)">
+    <circle cx="0" cy="0" r="26" fill="#0284C7"/>
+    <path d="M -12 -6 L -6 10 L 0 -2 L 6 10 L 12 -6" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="0" y="45" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">Wazuh Manager</text>
+    <text x="0" y="61" text-anchor="middle" font-size="11" fill="#1D4ED8">Rules · FIM · Active Response (:1514)</text>
+  </g>
+
+  <!-- Integratord (custom-telegram) -->
+  <g transform="translate(1082, 705)">
+    <rect x="-24" y="-22" width="48" height="44" rx="8" fill="#1E3A8A"/>
+    <text x="0" y="6" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">&lt;/&gt;</text>
+    <text x="0" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Integratord</text>
+    <text x="0" y="57" text-anchor="middle" font-size="11" fill="#1D4ED8">custom-telegram</text>
+  </g>
+
+  <!-- Wazuh Dashboard -->
+  <g transform="translate(1312, 705)">
+    <rect x="-24" y="-22" width="48" height="44" rx="8" fill="#1D4ED8"/>
+    <rect x="-13" y="2" width="6" height="12" rx="1" fill="#FFFFFF"/>
+    <rect x="-3" y="-6" width="6" height="20" rx="1" fill="#FFFFFF"/>
+    <rect x="7" y="-12" width="6" height="26" rx="1" fill="#FFFFFF"/>
+    <text x="0" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Wazuh Dashboard</text>
+    <text x="0" y="57" text-anchor="middle" font-size="11" fill="#1D4ED8">Indexer (:443)</text>
+  </g>
+
+  <!-- SOC Internal Arrows -->
+  <path d="M 1180 580 L 1180 622 L 1082 622 L 1082 678" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <path d="M 1214 580 L 1214 622 L 1312 622 L 1312 678" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <!-- ==================== RIGHT CONSUMERS ==================== -->
+
+  <!-- NOC Monitor -->
+  <g transform="translate(1538, 174)">
+    <circle cx="0" cy="0" r="24" fill="#16A34A"/>
+    <circle cx="-8" cy="-6" r="3.5" fill="#FFFFFF"/>
+    <circle cx="8" cy="-6" r="3.5" fill="#FFFFFF"/>
+    <circle cx="0" cy="9" r="3.5" fill="#FFFFFF"/>
+    <line x1="-8" y1="-6" x2="8" y2="-6" stroke="#FFFFFF" stroke-width="2"/>
+    <line x1="-8" y1="-6" x2="0" y2="9" stroke="#FFFFFF" stroke-width="2"/>
+    <line x1="8" y1="-6" x2="0" y2="9" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="0" y="44" text-anchor="middle" font-size="12.5" font-weight="800" fill="#15803D">NOC Monitor</text>
+    <text x="0" y="59" text-anchor="middle" font-size="11" fill="#475569">UP/DOWN · CPU · RAM</text>
+  </g>
+
+  <!-- SOC Console -->
+  <g transform="translate(1538, 540)">
+    <rect x="-23" y="-21" width="46" height="42" rx="8" fill="#2563EB"/>
+    <path d="M -9 1 L -2 8 L 10 -6" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="0" y="44" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E40AF">SOC Console</text>
+    <text x="0" y="59" text-anchor="middle" font-size="11" fill="#475569">Events &amp; Truy vết</text>
+  </g>
+
+  <!-- Telegram Bot -->
+  <g transform="translate(1538, 745)">
+    <circle cx="0" cy="0" r="26" fill="#0EA5E9"/>
+    <path d="M -12 0 L 12 -10 L 6 12 L -1 4 L 6 -4 L -4 2 Z" fill="#FFFFFF"/>
+    <text x="0" y="45" text-anchor="middle" font-size="13" font-weight="800" fill="#0369A1">Telegram Bot</text>
+    <text x="0" y="61" text-anchor="middle" font-size="11" fill="#475569">Cảnh báo Thời gian thực</text>
+  </g>
+
+  <!-- ==================== MAIN CONNECTIONS & LABELS ==================== -->
+
+  <!-- Users -> edge-gw Nginx (HTTPS :443) -->
+  <path d="M 96 185 L 298 185" fill="none" stroke="#1E293B" stroke-width="2.2" marker-end="url(#arrow-black)"/>
+  <rect x="100" y="163" width="72" height="18" rx="4" fill="#FFFFFF"/>
+  <text x="136" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">HTTPS :443</text>
+
+  <!-- Attacker -> edge-gw nftables/Nginx (Scan / Flood) -->
+  <path d="M 96 445 L 138 445 L 138 210 L 298 210" fill="none" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+  <rect x="96" y="322" width="84" height="18" rx="4" fill="#FFFFFF"/>
+  <text x="138" y="335" text-anchor="middle" font-size="11" font-weight="700" fill="#DC2626">Scan / Flood</text>
+
+  <!-- Admin -> edge-gw WireGuard VPN (routed cleanly above VM 1, zero crossings!) -->
+  <path d="M 96 705 L 176 705 L 176 86 L 758 86 L 758 103" fill="none" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <rect x="102" y="683" width="70" height="18" rx="4" fill="#FFFFFF"/>
+  <text x="137" y="696" text-anchor="middle" font-size="11" font-weight="700" fill="#1D4ED8">VPN :51820</text>
+
+  <!-- edge-gw -> app-node via mTLS (cleanly between VM 1 bottom and VM 2 top) -->
+  <path d="M 328 296 L 328 358" fill="none" stroke="#1E293B" stroke-width="2.4" marker-end="url(#arrow-black)"/>
+  <rect x="260" y="314" width="136" height="22" rx="5" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.2"/>
+  <text x="328" y="329" text-anchor="middle" font-size="11" font-weight="800" fill="#854D0E">mTLS HTTPS :8443</text>
+
+  <!-- app-node -> db-ops via PostgreSQL (cleanly between VM 2 bottom and VM 3 top) -->
+  <path d="M 328 552 L 328 614" fill="none" stroke="#1E293B" stroke-width="2.4" marker-end="url(#arrow-black)"/>
+  <rect x="254" y="570" width="148" height="22" rx="5" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.2"/>
+  <text x="328" y="585" text-anchor="middle" font-size="11" font-weight="800" fill="#0369A1">TCP :5432 (App Only)</text>
+
+  <!-- NOC Metrics Bus (from VM 1, VM 2, VM 3 -> Prometheus) -->
+  <path d="M 862 174 L 1040 174" fill="none" stroke="#16A34A" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow-green)"/>
+  <path d="M 862 430 L 920 430 L 920 174" fill="none" stroke="#16A34A" stroke-width="2" stroke-dasharray="6,4"/>
+  <path d="M 862 680 L 920 680 L 920 430" fill="none" stroke="#16A34A" stroke-width="2" stroke-dasharray="6,4"/>
+  <rect x="896" y="144" width="138" height="20" rx="4" fill="#FFFFFF"/>
+  <text x="965" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#15803D">Metrics :9100 / :9105</text>
+
+  <!-- SOC Agents Bus (from VM 1, VM 2, VM 3 -> Wazuh Manager) -->
+  <path d="M 862 222 L 946 222 L 946 515 L 1164 515" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <path d="M 862 480 L 946 480" fill="none" stroke="#2563EB" stroke-width="2"/>
+  <path d="M 862 726 L 946 726 L 946 515" fill="none" stroke="#2563EB" stroke-width="2"/>
+  <rect x="984" y="491" width="152" height="20" rx="4" fill="#EFF6FF"/>
+  <text x="1060" y="505" text-anchor="middle" font-size="11" font-weight="700" fill="#1D4ED8">Wazuh Agent TCP :1514</text>
+
+  <!-- Grafana -> NOC Monitor -->
+  <path d="M 1344 174 L 1506 174" fill="none" stroke="#16A34A" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow-green)"/>
+
+  <!-- Wazuh Dashboard -> SOC Console -->
+  <path d="M 1340 705 L 1442 705 L 1442 540 L 1506 540" fill="none" stroke="#2563EB" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow-blue)"/>
+
+  <!-- Alertmanager -> Telegram Bot -->
+  <path d="M 1269 294 L 1458 294 L 1458 726 L 1506 726" fill="none" stroke="#0284C7" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow-cyan)"/>
+  <rect x="1308" y="272" width="138" height="18" rx="4" fill="#FFFFFF"/>
+  <text x="1377" y="285" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369A1">NOC Alert (Telegram)</text>
+
+  <!-- Integratord -> Telegram Bot -->
+  <path d="M 1082 768 L 1082 812 L 1458 812 L 1458 756 L 1506 756" fill="none" stroke="#0284C7" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow-cyan)"/>
+  <rect x="1186" y="791" width="198" height="18" rx="4" fill="#EFF6FF"/>
+  <text x="1285" y="804" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369A1">Webhook HTTPS :443 (SOC Alert)</text>
+
+  <!-- secopsctl -> Telegram Bot -->
+  <path d="M 545 768 L 545 832 L 1538 832 L 1538 812" fill="none" stroke="#0284C7" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-cyan)"/>
+  <rect x="640" y="821" width="220" height="18" rx="4" fill="#FFFFFF"/>
+  <text x="750" y="834" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369A1">secopsctl Guard &amp; Backup Alert</text>
+
+  <!-- ==================== LEGEND BAR ==================== -->
+  <rect x="180" y="876" width="1260" height="54" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Legend 1 -->
+  <line x1="205" y1="903" x2="255" y2="903" stroke="#1E293B" stroke-width="2.2" marker-end="url(#arrow-black)"/>
+  <text x="265" y="907" font-size="12" font-weight="600" fill="#1E293B">Traffic Web / mTLS / DB</text>
+
+  <!-- Legend 2 -->
+  <line x1="440" y1="903" x2="490" y2="903" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+  <text x="500" y="907" font-size="12" font-weight="600" fill="#DC2626">Tấn công giả lập</text>
+
+  <!-- Legend 3 -->
+  <line x1="630" y1="903" x2="680" y2="903" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <text x="690" y="907" font-size="12" font-weight="600" fill="#1D4ED8">VPN &amp; Wazuh Agent (:1514)</text>
+
+  <!-- Legend 4 -->
+  <line x1="885" y1="903" x2="935" y2="903" stroke="#16A34A" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrow-green)"/>
+  <text x="945" y="907" font-size="12" font-weight="600" fill="#15803D">Luồng NOC (:9100 / :9105)</text>
+
+  <!-- Legend 5 -->
+  <line x1="1135" y1="903" x2="1185" y2="903" stroke="#0284C7" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrow-cyan)"/>
+  <text x="1195" y="907" font-size="12" font-weight="600" fill="#0369A1">Cảnh báo Telegram (HTTPS 443)</text>
+</svg>

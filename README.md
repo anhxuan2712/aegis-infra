@@ -18,45 +18,7 @@
 
 ## 2. Kiến trúc Hệ thống
 
-```text
-                       [ Internet / Người dùng ]
-                            │                 │
-                HTTPS (443) │                 │ WireGuard VPN (UDP 51820)
-                            ▼                 ▼
-┌────────────────────────────────────────────────────────────────────┐
-│ VM 1: edge-gw (Vùng DMZ — 10.10.1.10)                              │
-│  • Nginx Reverse Proxy & L7 Load Balancer (TLS 1.3, Rate Limit)    │
-│  • Firewall (nftables) + NAT Gateway cho các vùng Private          │
-│  • WireGuard VPN Server (cổng duy nhất cho Admin SSH & Dashboard)  │
-│  • Agents: node_exporter + wazuh-agent                             │
-└───────────────────────────┬────────────────────────────────────────┘
-                            │ mTLS (HTTPS nội bộ, xác thực 2 chiều)
-                            ▼
-┌────────────────────────────────────────────────────────────────────┐
-│ VM 2: app-node (Vùng Private App — 10.10.2.10, không có Public IP) │
-│  • 2 instance Web API chạy qua systemd + cgroups                   │
-│  • DNS nội bộ (CoreDNS / dnsmasq: api.internal, db.internal)       │
-│  • Egress Filtering + Agents: node_exporter + wazuh-agent          │
-└───────────────────────────┬────────────────────────────────────────┘
-                            │ TCP 5432 (chỉ cho phép IP của app-node)
-                            ▼
-┌────────────────────────────────────────────────────────────────────┐
-│ VM 3: db-ops (Vùng Isolated Data & Ops — 10.10.3.10)               │
-│  • PostgreSQL Database                                             │
-│  • Python CLI `secopsctl` (Probe, Guard, Backup, Security Audit)   │
-│  • Agents: node_exporter + wazuh-agent                             │
-└───────────────────────────┬────────────────────────────────────────┘
-                            │ Metrics (9100/9105) & Logs (1514/1515)
-                            ▼
-┌────────────────────────────────────────────────────────────────────┐
-│ VM 4: soc-noc (Vùng SOC & NOC — 10.10.4.10, chỉ truy cập qua VPN)  │
-│  • NOC: Prometheus + Grafana + Alertmanager                        │
-│  • SOC: Wazuh SIEM All-in-One (Log tập trung, FIM, Active Response)│
-└───────────────────────────┬────────────────────────────────────────┘
-                            │ Cảnh báo thời gian thực (Webhook / Bot API)
-                            ▼
-                    [ Telegram Alert Bot ]
-```
+![AegisInfra Architecture Diagram](docs/aegis-infra-architecture.png)
 
 ### Quy hoạch 4 Node & Phân vùng Mạng
 
