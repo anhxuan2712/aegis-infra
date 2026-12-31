@@ -1,17 +1,25 @@
-# AegisInfra — Hạ tầng Web Đa tầng Chuẩn Bảo mật kèm Hệ thống NOC, SOC & SecOps Tự động
+# AegisInfra
 
-> **Tên đề tài:** Xây dựng & Bảo vệ Hạ tầng Web Đa tầng Chuẩn Production tích hợp **NOC** (`Prometheus` + `Grafana`), **SOC** (`Wazuh SIEM All-in-One`) và **Python SecOps** (**AegisInfra**)  
-> **Mục tiêu:** Học thực chiến qua 1 dự án xuyên suốt 4 trụ cột: **Linux OS**, **Computer Networking**, **Network Security (SOC/NOC)** và **Python Automation**.  
-> **Thời lượng dự kiến:** 45 – 65 giờ (1 người + AI, làm để hiểu bản chất) · **Khả năng mở rộng:** Thiết kế tách biệt hạ tầng và ứng dụng — dễ dàng thay `app/` mẫu bằng dự án Web nâng cao của nhóm.
+**Hạ tầng Web Đa tầng Chuẩn Bảo mật tích hợp NOC, SOC, Cảnh báo Telegram & Tự động hóa SecOps**
+
+> **AegisInfra** là dự án xây dựng mô hình hạ tầng Mini-Production chạy trên 4 máy ảo Linux độc lập, áp dụng kiến trúc phân vùng mạng (Multi-Tier Network Segmentation) và phòng thủ chiều sâu (Defense in Depth). Dự án kết hợp chặt chẽ 4 trụ cột nền tảng của DevSecOps/SRE: **Hệ điều hành Linux**, **Mạng máy tính**, **An ninh mạng (SOC/NOC)** và **Tự động hóa bằng Python**.
 
 ---
 
-## 1. Kiến trúc Tổng thể (4 Vùng Mạng Cô lập)
+## 1. Mục tiêu & Điểm nổi bật
 
-Hệ thống chạy trên **4 máy ảo Linux (Ubuntu Server)** (dùng Multipass, Lima, UTM hoặc VirtualBox — `edge-gw`, `app-node`, `db-ops` cần 1 vCPU / 1GB RAM; riêng `soc-noc` khuyến nghị 2 vCPU / 4GB RAM cho Wazuh All-in-One):
+- **Phân vùng mạng chặt chẽ (Zero Trust & Defense in Depth):** Tách biệt hoàn toàn vùng công khai (`DMZ`), vùng ứng dụng (`Private App`), vùng dữ liệu (`Isolated Data`) và vùng giám sát (`SOC/NOC`) với chính sách tường lửa **Default Deny** và **Egress Filtering**.
+- **Mã hóa đầu cuối & Quản trị an toàn:** Toàn bộ kết nối ngoài dùng **HTTPS (TLS 1.3)**, kết nối nội bộ giữa Reverse Proxy và Backend xác thực hai chiều bằng **mTLS**; đóng hoàn toàn SSH và dashboard quản trị từ bên ngoài, chỉ cho phép truy cập qua hầm **WireGuard VPN**.
+- **Giám sát tập trung NOC & SOC kèm cảnh báo Telegram:** Kết hợp **Prometheus + Grafana + Alertmanager** (NOC) và **Wazuh SIEM All-in-One** (SOC) cùng hệ thống bắn cảnh báo sự cố và tấn công thời gian thực về **Telegram Bot**.
+- **Tự động hóa SecOps bằng Python (`secopsctl`):** Công cụ CLI nội bộ phục vụ kiểm tra sức khỏe dịch vụ, phát hiện và tự chặn IP tấn công qua `nftables`, sao lưu mã hóa có kiểm chứng toàn vẹn và kiểm tra tuân thủ bảo mật định kỳ.
+- **Tách biệt Hạ tầng và Ứng dụng:** Hỗ trợ thay thế trực tiếp ứng dụng mẫu trong `app/` bằng bất kỳ dự án Web/API thực tế nào mà không cần thiết kế lại hạ tầng.
+
+---
+
+## 2. Kiến trúc Hệ thống
 
 ```text
-                       [ Internet / Máy Host của bạn ]
+                       [ Internet / Người dùng ]
                             │                 │
                 HTTPS (443) │                 │ WireGuard VPN (UDP 51820)
                             ▼                 ▼
@@ -19,7 +27,7 @@ Hệ thống chạy trên **4 máy ảo Linux (Ubuntu Server)** (dùng Multipass
 │ VM 1: edge-gw (Vùng DMZ — 10.10.1.10)                              │
 │  • Nginx Reverse Proxy & L7 Load Balancer (TLS 1.3, Rate Limit)    │
 │  • Firewall (nftables) + NAT Gateway cho các vùng Private          │
-│  • WireGuard VPN Server (cửa duy nhất để Admin SSH & xem Dashboard)│
+│  • WireGuard VPN Server (cổng duy nhất cho Admin SSH & Dashboard)  │
 │  • Agents: node_exporter + wazuh-agent                             │
 └───────────────────────────┬────────────────────────────────────────┘
                             │ mTLS (HTTPS nội bộ, xác thực 2 chiều)
@@ -35,116 +43,80 @@ Hệ thống chạy trên **4 máy ảo Linux (Ubuntu Server)** (dùng Multipass
 ┌────────────────────────────────────────────────────────────────────┐
 │ VM 3: db-ops (Vùng Isolated Data & Ops — 10.10.3.10)               │
 │  • PostgreSQL Database                                             │
-│  • Công cụ Python CLI `secopsctl` (Probe /metrics, Guard, Backup,  │
-│    Security Audit) chạy tự động qua systemd timer                  │
+│  • Python CLI `secopsctl` (Probe, Guard, Backup, Security Audit)   │
 │  • Agents: node_exporter + wazuh-agent                             │
-└────────────────────────────────────────────────────────────────────┘
-                            ▲
-        Metrics (9100/9105) │  Logs & Events (Wazuh 1514/1515)
+└───────────────────────────┬────────────────────────────────────────┘
+                            │ Metrics (9100/9105) & Logs (1514/1515)
                             ▼
 ┌────────────────────────────────────────────────────────────────────┐
 │ VM 4: soc-noc (Vùng SOC & NOC — 10.10.4.10, chỉ truy cập qua VPN)  │
-│  • NOC: Prometheus + Grafana + Alertmanager (Metrics & Alerting)   │
+│  • NOC: Prometheus + Grafana + Alertmanager                        │
 │  • SOC: Wazuh SIEM All-in-One (Log tập trung, FIM, Active Response)│
-└────────────────────────────────────────────────────────────────────┘
+└───────────────────────────┬────────────────────────────────────────┘
+                            │ Cảnh báo thời gian thực (Webhook / Bot API)
+                            ▼
+                    [ Telegram Alert Bot ]
 ```
 
-### Quy hoạch Mạng & Cổng (Network Matrix)
+### Quy hoạch 4 Node & Phân vùng Mạng
 
-| Node | Vùng (Zone) | Subnet | IP Tĩnh | Cổng mở (Inbound) | Nguồn được phép |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `edge-gw` | DMZ / Public | `10.10.1.0/24` | `10.10.1.10` | `TCP 443`, `UDP 51820`, `TCP 9100` | Internet/Host (443, 51820), `soc-noc` (9100) |
-| `app-node` | Private App | `10.10.2.0/24` | `10.10.2.10` | `TCP 8443` (mTLS), `TCP 9100`, `TCP 22` | `edge-gw` (8443), `soc-noc` (9100), VPN (22) |
-| `db-ops` | Isolated Data | `10.10.3.0/24` | `10.10.3.10` | `TCP 5432`, `TCP 9100/9105`, `TCP 22` | `app-node` (5432), `soc-noc` (metrics), VPN (22) |
-| `soc-noc` | SOC & NOC | `10.10.4.0/24` | `10.10.4.10` | `TCP 1514/1515` (Wazuh), `TCP 3000/443/9090`, `TCP 22` | 3 VM nội bộ (Wazuh Agent), VPN (Dashboards & SSH) |
+| Node | Vùng (Zone) | Subnet | IP Tĩnh | Vai trò chính |
+| :--- | :--- | :--- | :--- | :--- |
+| `edge-gw` | DMZ / Public | `10.10.1.0/24` | `10.10.1.10` | Reverse Proxy, L7 Load Balancer, NAT Gateway, Firewall, WireGuard VPN |
+| `app-node` | Private App | `10.10.2.0/24` | `10.10.2.10` | Chạy song song 2 instance Web API (`systemd` + `cgroups`), DNS nội bộ |
+| `db-ops` | Isolated Data | `10.10.3.0/24` | `10.10.3.10` | Cơ sở dữ liệu PostgreSQL, chạy bộ công cụ Python `secopsctl` |
+| `soc-noc` | SOC & NOC | `10.10.4.0/24` | `10.10.4.10` | Prometheus, Grafana, Alertmanager (NOC) & Wazuh SIEM All-in-One (SOC) |
 
 ---
 
-## 2. Cấu trúc Thư mục Dự án
+## 3. Công nghệ & Thành phần Cốt lõi
+
+| Trụ cột | Thành phần & Công cụ | Vai trò trong AegisInfra |
+| :--- | :--- | :--- |
+| **Linux OS** | Ubuntu Server, `systemd`, `cgroups`, `journald`, `auditd`, `sysctl`, ACL | Quản lý dịch vụ tự phục hồi, giới hạn CPU/RAM, phân quyền tối thiểu, ghi vết nhân Linux và khóa cứng hệ điều hành. |
+| **Networking** | `Nginx`, `dnsmasq` / `CoreDNS`, `ip`, `ss`, `dig`, `curl`, `tcpdump` | Định tuyến đa subnet, SNAT/MASQUERADE, DNS nội bộ, cân bằng tải L7, căn chỉnh Keepalive và chẩn đoán gói tin. |
+| **Security** | `OpenSSL` (PKI/TLS 1.3/mTLS), `nftables`, `WireGuard`, `OpenSSH`, `nmap` | Mã hóa đầu cuối, tường lửa Default Deny & Egress Filtering, truy cập quản trị qua VPN, chống L7 Flood (Rate Limiting). |
+| **Python SecOps** | Python 3, `secopsctl`, `prometheus_client`, `PostgreSQL` (`pg_dump`) | Tự động kiểm tra health/chứng chỉ TLS (`probe`), chặn IP tấn công (`guard`), sao lưu mã hóa kiểm tra `sha256sum` (`backup`) và rà soát bảo mật (`audit`). |
+| **NOC & SOC** | `Prometheus`, `Grafana`, `Alertmanager`, `node_exporter`, `Wazuh SIEM All-in-One` | Theo dõi hiệu năng toàn hạ tầng (NOC), gom log bảo mật, giám sát toàn vẹn file (FIM) và phản ứng tự động (SOC). |
+| **Alerting** | **Telegram Bot API** | Nhận cảnh báo tức thời về điện thoại/nhóm vận hành khi có tấn công, quá tải tài nguyên, dịch vụ sập hoặc chứng chỉ sắp hết hạn. |
+
+---
+
+## 4. Cấu trúc Thư mục
 
 ```text
-.
-├── README.md                 # Bản thiết kế đề tài, kiến trúc & checklist triển khai
-├── .gitignore                # Chặn lộ khóa bí mật (.env, *.key, *.pem, *.pcap)
-├── infra/                    # Cấu hình hạ tầng cho từng máy ảo Linux
-│   ├── edge-gw/              # Nginx LB/Rate-Limit, cấu hình WireGuard, NAT/sysctl
-│   ├── app-node/             # systemd unit, cgroups limits, CoreDNS/dnsmasq
-│   ├── db-ops/               # PostgreSQL config, auditd rules, OS hardening sysctl
-│   └── soc-noc/              # Prometheus, Grafana, Alertmanager & Wazuh SIEM config
-├── security/                 # Bảo mật mạng & mã hóa
-│   ├── pki/                  # Script tạo Root CA, Intermediate CA, mTLS certificates
-│   └── firewall/             # Bộ luật nftables (Default Deny + Egress Filtering)
-├── app/                      # Ứng dụng Web mẫu (sau này thay thẳng bằng Web của nhóm)
-├── secopsctl/                # Bộ công cụ CLI Python tự động hóa vận hành & bảo mật
-├── drills/                   # Kịch bản tự phá & tự cứu (Attack, OOM, Network Debug)
-└── docs/                     # Ghi chú học tập, sơ đồ luồng gói tin, runbook xử lý sự cố
+aegis-infra/
+├── README.md                 # Tài liệu tổng quan và kiến trúc đề tài
+├── .gitignore                # Loại trừ khóa bí mật, chứng chỉ, log và file backup
+├── infra/                    # Cấu hình hạ tầng theo từng node
+│   ├── edge-gw/              # Nginx LB/Rate-Limit, WireGuard VPN, NAT & sysctl
+│   ├── app-node/             # systemd units, cgroups limits, DNS nội bộ
+│   ├── db-ops/               # PostgreSQL, auditd rules, OS hardening
+│   └── soc-noc/              # Prometheus, Grafana, Alertmanager (Telegram) & Wazuh SIEM
+├── security/                 # Cấu hình bảo mật mạng & mật mã
+│   ├── pki/                  # Hệ thống chứng chỉ nội bộ (Root CA, Intermediate CA, mTLS)
+│   └── firewall/             # Bộ luật nftables (Inbound Default Deny & Egress Filtering)
+├── app/                      # Ứng dụng Web/API mẫu (có thể thay bằng dự án Web hoàn chỉnh)
+├── secopsctl/                # Mã nguồn công cụ CLI Python tự động hóa SecOps
+├── drills/                   # Kịch bản diễn tập sự cố và kiểm thử bảo mật
+└── docs/                     # Sơ đồ chi tiết, ghi chú kỹ thuật và runbook vận hành
 ```
 
 ---
 
-## 3. Lộ trình Triển khai & Checklist Học tập (5 Giai đoạn)
+## 5. Kịch bản Kiểm chứng Hệ thống
 
-### Chuẩn bị môi trường (~2 – 4 giờ)
-- [ ] Khởi tạo 4 VM Ubuntu Server (`edge-gw`, `app-node`, `db-ops`, `soc-noc`) với mạng nội bộ tách vùng.
-- [ ] Kiểm tra kết nối cơ bản bằng `ip addr`, `ip route`, `ping`.
+Hiệu quả vận hành và khả năng phòng thủ của **AegisInfra** được đánh giá qua 3 kịch bản diễn tập thực tế:
 
-### Giai đoạn 1: Linux OS & System Hardening (~8 – 12 giờ)
-*Trọng tâm: Tiến trình, phân quyền, cgroups, logging, auditing, khóa cứng hệ điều hành.*
-- [ ] Tạo user dịch vụ không có quyền root (`appuser`, `opsuser`), phân quyền chuẩn (`chmod`/`chown`/`setfacl`), cấu hình `sudo` tối thiểu.
-- [ ] Viết `systemd` service chạy 2 instance Web API trên `app-node` với giới hạn tài nguyên `cgroups` (`MemoryMax`, `CPUQuota`), `Restart=on-failure` và sandboxing (`NoNewPrivileges=true`, `ProtectSystem=strict`).
-- [ ] Cấu hình `systemd-journald` lưu log bền vững và cài `auditd` theo dõi lệnh `sudo`, thay đổi trên `/etc/passwd` và `/etc/ssh/sshd_config`.
-- [ ] Khóa SSH (tắt `PermitRootLogin`, chỉ dùng SSH key) và bền vững hóa tham số kernel trong `/etc/sysctl.d/99-hardening.conf`.
-
-### Giai đoạn 2: Mạng Multi-Tier, Routing, DNS & Load Balancing (~8 – 12 giờ)
-*Trọng tâm: Subnetting, Routing/NAT, DNS nội bộ, Reverse Proxy L7, chẩn đoán gói tin.*
-- [ ] Cấu hình định tuyến tĩnh giữa 4 subnet và bật IP Forwarding + SNAT/MASQUERADE trên `edge-gw`.
-- [ ] Dựng DNS nội bộ (`dnsmasq` hoặc CoreDNS) phân giải `api.internal`, `db.internal`, `soc.internal`; kiểm chứng bằng `dig`.
-- [ ] Cấu hình Nginx trên `edge-gw` làm L7 Load Balancer cho 2 backend (Health Check, `X-Forwarded-For`, đồng bộ Keepalive Timeout).
-- [ ] Thực hành đọc socket và bắt gói tin bằng `ss -tulpn`, `curl -w`, `tcpdump`.
-
-### Giai đoạn 3: An ninh Mạng & Phòng thủ Chiều sâu (~10 – 15 giờ)
-*Trọng tâm: PKI/TLS 1.3/mTLS, Firewall stateful, Egress Filtering, WireGuard VPN, Rate Limiting.*
-- [ ] Tự dựng Root CA → Intermediate CA → cấp chứng chỉ bằng `openssl`; bật HTTPS (TLS 1.3) ở `edge-gw` và **mTLS** giữa `edge-gw` ↔ `app-node`.
-- [ ] Áp dụng `nftables` theo nguyên tắc **Default Deny** cho cả 4 node; bật **Egress Filtering** chặn outbound tùy tiện trên `app-node` và `db-ops`.
-- [ ] Dựng **WireGuard VPN** trên `edge-gw` và đóng hẳn SSH port 22 cùng toàn bộ dashboard quản trị từ bên ngoài (chỉ truy cập qua VPN).
-- [ ] Cấu hình Rate Limiting trên Nginx (`limit_req_zone`) chống L7 HTTP Flood.
-
-### Giai đoạn 4: Tự động hóa SecOps bằng Python — `secopsctl` (~6 – 10 giờ)
-*Trọng tâm: Python CLI, `subprocess`, structured JSON logging, Prometheus metrics, `systemd timer`.*
-- [ ] `secopsctl probe`: Kiểm tra định kỳ HTTP health, TCP port, DNS và hạn chứng chỉ TLS; xuất `/metrics` trên port `9105` bằng `prometheus_client`.
-- [ ] `secopsctl guard`: Đọc log Nginx & `/var/log/auth.log`, phát hiện brute-force SSH / quét 404 / flood → tự thêm rule `nftables` chặn IP và gửi cảnh báo Webhook.
-- [ ] `secopsctl backup`: Tự động `pg_dump` + nén `/etc/nginx`, tạo mã băm `sha256sum`, mã hóa và xoay vòng bản backup cũ.
-- [ ] `secopsctl audit`: Tự kiểm tra cấu hình bảo mật (SSH, open ports từ `ss`, quyền file secret `0600`, hạn cert) và xuất báo cáo Markdown.
-
-### Giai đoạn 5: Tích hợp NOC (`Prometheus` + `Grafana`) & SOC (`Wazuh SIEM`) (~8 – 12 giờ)
-*Trọng tâm: Giám sát hạ tầng tập trung (NOC), giám sát an ninh SIEM (SOC) và cảnh báo tự động.*
-- [ ] **NOC (`Prometheus` + `Grafana` + `Alertmanager`):** Cài `node_exporter` trên 3 VM, cấu hình Prometheus trên `soc-noc` scrape `node_exporter` + `secopsctl probe`, dựng dashboard Grafana và cấu hình Alertmanager gửi cảnh báo (CPU/RAM/Disk cao, cert sắp hết hạn, service down).
-- [ ] **SOC (`Wazuh SIEM All-in-One`):** Triển khai Wazuh Manager + Indexer + Dashboard trên `soc-noc`, cài **Wazuh Agent** trên `edge-gw`, `app-node`, `db-ops`.
-- [ ] Kết nối log `auditd`, `/var/log/auth.log`, Nginx vào Wazuh; bật **FIM (File Integrity Monitoring)** cho các thư mục cấu hình nhạy cảm (`/etc/ssh`, `/etc/nginx`, `/etc/nftables.conf`) và kiểm thử **Active Response**.
+1. **Diễn tập Tấn công (Port Scan & HTTP Flood):** Mô phỏng quét cổng (`nmap`) và flood HTTP (`ab`/`wrk`) vào `edge-gw` để kiểm chứng khả năng giới hạn tốc độ, tự động chặn IP qua `nftables`, ghi nhận sự kiện trên **Wazuh SIEM**, hiển thị tải trên **Grafana** và bắn cảnh báo về **Telegram**.
+2. **Diễn tập Sự cố Hệ điều hành (Memory Leak / OOM):** Mô phỏng rò rỉ bộ nhớ trên 1 instance ứng dụng để kiểm chứng `cgroups` cô lập sự cố, `systemd` tự khởi động lại, `Nginx` chuyển tải không gián đoạn và **Alertmanager** gửi cảnh báo về **Telegram**.
+3. **Diễn tập Sự cố Mạng (Misconfiguration):** Mô phỏng lỗi cấu hình Keepalive Timeout và luật tường lửa để kiểm chứng quy trình truy vết nguyên nhân gốc bằng `curl -w`, `ss`, `tcpdump` và `journalctl`.
 
 ---
 
-## 4. Bài Kiểm tra "Tốt nghiệp" (Chaos & Attack Drills — ~2 – 3 giờ)
+## 6. Định hướng Phát triển (Roadmap)
 
-- [ ] **Drill 1 (Tấn công giả lập & SOC/NOC):** Dùng `nmap` quét `edge-gw` và `ab`/`wrk` bắn flood HTTP 404 → xác nhận `secopsctl guard` (hoặc Wazuh Active Response) chặn IP trên `nftables`, đồng thời sự kiện bảo mật hiện trên **Wazuh Dashboard** và spike traffic hiện trên **Grafana**.
-- [ ] **Drill 2 (Sự cố OS & NOC Alert):** Gây rò rỉ RAM trên 1 instance của `app-node` → xác nhận `cgroups` OOM-kill đúng tiến trình đó, `systemd` tự khởi động lại, Nginx vẫn phục vụ không gián đoạn và **Alertmanager** bắn cảnh báo.
-- [ ] **Drill 3 (Sự cố Mạng):** Giả lập lỗi sai Keepalive Timeout hoặc chặn nhầm port trên `nftables` → tự khoanh vùng nguyên nhân gốc bằng `curl -w`, `ss`, `tcpdump` và `journalctl`.
+Sau khi hoàn thiện toàn bộ nền tảng hạ tầng, NOC và SOC, định hướng phát triển tiếp theo tập trung vào tự động hóa quy trình phát hành ứng dụng (**CI/CD**):
 
----
-
-## 5. Hướng dẫn Thay thế bằng Web Nâng cao của Nhóm
-
-Khi hoàn thành học phần Lập trình Web Nâng cao, bạn có thể cắm trực tiếp dự án thật vào hạ tầng này:
-1. **Code ứng dụng:** Thay nội dung thư mục `app/` và cập nhật lệnh khởi chạy trong `infra/app-node/` (`systemd` unit).
-2. **Frontend + Backend tách riêng:** Cho Nginx trên `edge-gw` phục vụ file build tĩnh của Frontend và proxy `/api/*` vào `app-node`.
-3. **Database & Secret:** Nếu đổi sang MySQL/MongoDB/Redis, cập nhật dịch vụ trên `db-ops`, port trong `security/firewall/` và lệnh dump trong `secopsctl/`; nạp biến môi trường qua file `.env` quyền `0600`.
-4. **Stateless & Tài nguyên:** Lưu session/file upload vào DB/Redis/storage chung để chạy song song 2 instance an toàn; tăng `MemoryMax` trong `systemd` nếu ứng dụng cần thêm RAM.
-
----
-
-## 6. Hướng phát triển Mở rộng (CI/CD)
-
-Sau khi hoàn thiện toàn bộ hạ tầng **AegisInfra** (bao gồm NOC & SOC), bước mở rộng tiếp theo là tự động hóa hoàn toàn quy trình phát hành ứng dụng bằng **CI/CD (`GitLab CI` + `ArgoCD`)**:
-
-- **Bước 1 (CI/CD trên VM với Docker):** Đóng gói `app/` thành Docker image; dùng **GitLab CI** để tự động chạy lint, unit test, quét lỗ hổng bảo mật image (**Trivy**), đẩy image lên Container Registry và tự động triển khai lên `app-node` qua SSH/Ansible.
-- **Bước 2 (GitOps trên Kubernetes với ArgoCD):** Nâng cấp tầng ứng dụng lên cụm Kubernetes nhẹ (**K3s**), kết hợp **GitLab CI** (phần CI: build/test/scan/push image) và **ArgoCD** (phần CD: tự động đồng bộ manifest YAML từ Git vào cụm K8s theo chuẩn GitOps, hỗ trợ rollback 1 click).
+- **CI/CD trên hạ tầng VM với Docker & GitLab CI:** Đóng gói ứng dụng thành Docker image, thiết lập pipeline **GitLab CI** tự động kiểm thử, quét lỗ hổng bảo mật image (**Trivy**), đẩy lên Container Registry và triển khai tự động lên `app-node`.
+- **GitOps trên Kubernetes với ArgoCD:** Nâng cấp tầng ứng dụng sang cụm Kubernetes nhẹ (**K3s**), kết hợp **GitLab CI** (CI) và **ArgoCD** (CD) để đồng bộ trạng thái triển khai từ Git theo mô hình GitOps và hỗ trợ rollback nhanh.
