@@ -1,0 +1,34 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Secrets, Keys & Certificates (NEVER commit private keys or .env)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.crt
+*.csr
+*.p12
+wg*.conf
+
+# Runtime, Logs, Backups & Captures
+*.log
+*.pcap
+*.sql
+*.tar.gz
+*.enc
+backups/
